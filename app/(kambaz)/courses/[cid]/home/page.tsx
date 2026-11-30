@@ -8,7 +8,8 @@ import * as client from "../../client";
 export default function CourseHome() {
   const { cid } = useParams<{ cid: string }>();
   const course = useCoursesStore((state) => state.courses.find((entry) => entry._id === cid));
-  const modules = useModulesStore((state) => state.modules.filter((entry) => entry.course === cid));
+  const allModules = useModulesStore((state) => state.modules);
+  const modules = allModules.filter((entry) => entry.course === cid);
   const setModulesForCourse = useModulesStore((state) => state.setModulesForCourse);
   useEffect(() => { void client.findModulesForCourse(cid).then((list) => setModulesForCourse(cid, list)).catch(() => {}); }, [cid, setModulesForCourse]);
   return <div id="wd-home"><h2>Welcome to {course?.name}</h2><p>{course?.description}</p><p>Term: {course?.term}</p>
