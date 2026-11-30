@@ -1,46 +1,41 @@
 "use client";
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { users as initialUsers } from "../database";
-
-export type User = (typeof initialUsers)[number] & {
-  password?: string; dob?: string;
-};
-export const emptyUser: User = {
-  _id: "", username: "", firstName: "", lastName: "", role: "STUDENT", email: "",
-};
-
-type AccountValue = {
-  currentUser: User | null;
-  users: User[];
-  signin: (username: string, password: string) => boolean;
-  signup: (user: User) => void;
-  updateProfile: (user: User) => void;
-  signout: () => void;
-};
-const AccountContext = createContext<AccountValue | null>(null);
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import * as client from "../courses/client";
+export type User = { _id: string; username: string; firstName: string; lastName: string;
+  role: string; email: string; password?: string; dob?: string };
+export const emptyUser: User = { _id: "", username: "", firstName: "", lastName: "", role: "STUDENT", email: "" };
+type AccountValue = { currentUser: User | null; users: User[];
+  signin: (username: string, password: string) => Promise<boolean>;
+  signup: (user: User) => Promise<User>; updateProfile: (user: User) => Promise<User>;
+  signout: () => Promise<void>; refreshUsers: () => Promise<void> };
+const Context = createContext<AccountValue | null>(null);
 export function AccountProvider({ children }: { children: ReactNode }) {
-  const [users, setUsers] = useState<User[]>(() => initialUsers.map((user) => ({ ...user })));
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  function signin(username: string, password: string) {
-    const found = users.find((user) => user.username.toLowerCase() === username.trim().toLowerCase());
-    // Course demo has no authentication server. Accept nonempty passwords for seed users.
-    if (!found || !password.trim() || (found.password && found.password !== password)) return false;
-    setCurrentUser(found);
-    return true;
+  const [users, setUsers] = useState<User[]>([]);
+  const authSequence = useRef(0);
+  const refreshUsers = useCallback(async () => {
+    setUsers(await client.findAllUsers());
+  }, []);
+  useEffect(() => {
+    // Ignore slow profile responses if someone signed in while the request was pending.
+    const sequence = authSequence.current;
+    void client.profile().then((user) => { if (authSequence.current === sequence) setCurrentUser(user); })
+      .catch(() => { if (authSequence.current === sequence) setCurrentUser(null); });
+    void client.findAllUsers().then(setUsers).catch(() => setUsers([]));
+  }, []);
+  async function signin(username: string, password: string) {
+    try { const user = await client.signin(username, password); authSequence.current++; setCurrentUser(user); return true; }
+    catch { return false; }
   }
-  function signup(user: User) {
-    setUsers((old) => [...old, user]);
-    setCurrentUser(user);
+  async function signup(user: User) {
+    const created = await client.signup(user);
+    authSequence.current++; setCurrentUser(created); await refreshUsers(); return created;
   }
-  function updateProfile(user: User) {
-    setUsers((old) => old.map((entry) => entry._id === user._id ? user : entry));
-    setCurrentUser(user);
+  async function updateProfile(user: User) {
+    const saved = await client.updateProfile(user);
+    authSequence.current++; setCurrentUser(saved); await refreshUsers(); return saved;
   }
-  return <AccountContext.Provider value={{ currentUser, users, signin, signup, updateProfile,
-    signout: () => setCurrentUser(null) }}>{children}</AccountContext.Provider>;
+  async function signout() { await client.signout(); authSequence.current++; setCurrentUser(null); }
+  return <Context.Provider value={{ currentUser, users, signin, signup, updateProfile, signout, refreshUsers }}>{children}</Context.Provider>;
 }
-export function useAccount() {
-  const context = useContext(AccountContext);
-  if (!context) throw new Error("AccountProvider is missing");
-  return context;
-}
+export function useAccount() { const context = useContext(Context); if (!context) throw new Error("AccountProvider is missing"); return context; }

@@ -2,22 +2,17 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useAccount } from "../AccountContext";
-import { emptyUser } from "../AccountContext";
+import { useAccount, emptyUser } from "../AccountContext";
 export default function Signup() {
-  const { users, signup } = useAccount();
-  const router = useRouter();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [verify, setVerify] = useState("");
-  const [error, setError] = useState("");
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const { signup } = useAccount(); const router = useRouter();
+  const [username, setUsername] = useState(""); const [password, setPassword] = useState("");
+  const [verify, setVerify] = useState(""); const [error, setError] = useState("");
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!username.trim() || !password) return setError("Enter a username and password.");
     if (password !== verify) return setError("Passwords do not match.");
-    if (users.some((user) => user.username.toLowerCase() === username.trim().toLowerCase())) return setError("Username is taken.");
-    signup({ ...emptyUser, _id: `U${Date.now()}`, username: username.trim(), firstName: username.trim(), password });
-    router.push("/account/profile");
+    try { await signup({ ...emptyUser, username: username.trim(), firstName: username.trim(), password }); router.push("/account/profile"); }
+    catch { setError("Could not create account. Username may already be taken."); }
   }
   return <form id="wd-signup-screen" className="wd-a4-account-form" onSubmit={submit}>
     <h1>Sign up</h1>
