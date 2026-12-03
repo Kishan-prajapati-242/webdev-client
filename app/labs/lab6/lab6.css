@@ -1,0 +1,29 @@
+#wd-lab6{box-sizing:border-box;width:100%;max-width:900px;min-width:0;padding:24px 20px 60px;color:#243045;font:14px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+#wd-lab6 *{box-sizing:border-box}
+#wd-lab6 .wd-lab6-header{padding:24px;background:#f6f7fa;border:1px solid #dce2e9;border-radius:10px;margin-bottom:22px}
+#wd-lab6 .wd-lab6-eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#a41b27;margin:0}
+#wd-lab6 h1{font-size:28px;line-height:1.2;margin:6px 0 12px;font-weight:750}
+#wd-lab6 h3{font-size:18px;margin:0 0 8px;font-weight:700}
+#wd-lab6 h4{font-size:15px;margin:18px 0 8px}
+#wd-lab6 p{margin:8px 0 12px;color:#475569}
+#wd-lab6 .wd-lab6-panel{border:1px solid #dce2e9;border-radius:10px;padding:20px 24px;background:white;margin-bottom:16px}
+#wd-lab6 .wd-lab6-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+#wd-lab6 button{border:1px solid #ac1d2b;border-radius:6px;padding:8px 12px;background:#ac1d2b;color:white;font:inherit;font-weight:600;cursor:pointer}
+#wd-lab6 button.secondary{background:#f6f7fa;border-color:#cbd5e1;color:#334155}
+#wd-lab6 button:disabled{opacity:.55;cursor:not-allowed}
+#wd-lab6 :is(button,a,input,textarea):focus-visible{outline:2px solid #ad1d2b;outline-offset:2px}
+#wd-lab6 a{color:#a41b27;text-decoration:underline}
+#wd-lab6 .wd-lab6-form{display:grid;gap:6px;margin:18px 0}
+#wd-lab6 .wd-lab6-form label{font-weight:600}
+#wd-lab6 .wd-lab6-form :is(input,textarea){font:inherit;min-width:0;width:100%;max-width:100%;border:1px solid #b8c4d0;padding:9px;border-radius:5px;background:white}
+#wd-lab6 .wd-lab6-form textarea{resize:vertical}
+#wd-lab6 pre{background:#f2f4f8;padding:12px;border-radius:6px;overflow-x:auto;max-width:100%;font-size:12px}
+#wd-lab6 .wd-lab6-error{color:#b4232c;font-weight:600}
+#wd-lab6 .wd-lab6-ok{color:#17653b;font-weight:600}
+#wd-lab6 .wd-lab6-list{list-style:none;margin:0;padding:0}
+#wd-lab6 .wd-lab6-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #e4e9ef;padding:10px 0}
+#wd-lab6 .wd-lab6-todo-info{flex:1;min-width:140px}
+#wd-lab6 .wd-lab6-todo-info label{display:flex;gap:8px;align-items:center;font-weight:600}
+#wd-lab6 .wd-lab6-todo-info input{accent-color:#ac1d2b}
+#wd-lab6 .wd-lab6-list .wd-lab6-actions{margin:0}
+@media(max-width:650px){#wd-lab6{padding:12px 8px 30px}#wd-lab6 .wd-lab6-header,#wd-lab6 .wd-lab6-panel{padding:14px}#wd-lab6 h1{font-size:22px}}

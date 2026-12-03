@@ -13,6 +13,7 @@ export default function Labs() {
       <li><Link href="/labs/lab3">Lab 3 — JavaScript</Link></li>
       <li><Link href="/labs/lab4">Lab 4 — Client state</Link></li>
       <li><Link href="/labs/lab5">Lab 5 — RESTful Web APIs</Link></li>
+      <li><Link href="/labs/lab6">Lab 6 — MongoDB</Link></li>
       <li><Link href="/dashboard">Kambaz</Link></li>
     </ul>
   </main>;
