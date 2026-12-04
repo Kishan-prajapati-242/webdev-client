@@ -26,7 +26,8 @@ export default function Profile() {
       <label>Last name<input id="wd-lastname" value={draft.lastName} onChange={(e) => setField("lastName", e.target.value)} /></label>
       <label>Date of birth<input type="date" id="wd-dob" value={draft.dob ?? ""} onChange={(e) => setField("dob", e.target.value)} /></label>
       <label>Email<input type="email" id="wd-email" value={draft.email} onChange={(e) => setField("email", e.target.value)} /></label>
-      <label>Role<select id="wd-role" value={draft.role} onChange={(e) => setField("role", e.target.value)}>{["USER", "ADMIN", "FACULTY", "STUDENT"].map((r) => <option key={r}>{r}</option>)}</select></label>
+      {/* Read-only: the server does not let users change their own role. */}
+      <label>Role<input id="wd-role" value={draft.role} readOnly /></label>
     </div>
     {saved && <p role="status">Profile saved.</p>}{error && <p role="alert" className="wd-a4-error">{error}</p>}
     <div className="wd-a4-actions"><button className="wd-a3-btn" type="submit">Save</button>
