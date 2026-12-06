@@ -1,8 +1,10 @@
 "use client";
+
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAccount } from "../AccountContext";
+
 export default function Signin() {
   const [username, setUsername] = useState("ada");
   const [password, setPassword] = useState("123");
@@ -10,19 +12,32 @@ export default function Signin() {
   const [busy, setBusy] = useState(false);
   const { signin } = useAccount();
   const router = useRouter();
+
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true);
-    const ok = await signin(username, password);
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    const ok = await signin(username.trim(), password);
     setBusy(false);
-    if (!ok) { setError("Could not sign in. Check your credentials or server connection."); return; }
-    setError(""); router.push("/dashboard");
+    if (!ok) {
+      setError("Could not sign in. Check your details or try again when the server is available.");
+      return;
+    }
+    router.push("/dashboard");
   }
-  return <form id="wd-signin-screen" className="wd-a4-account-form" onSubmit={submit}>
-    <h1>Sign in</h1>
-    <label>Username<input className="wd-username" aria-label="Username" placeholder="username" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} /></label>
-    <label>Password<input className="wd-password" type="password" aria-label="Password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-    {error && <p role="alert" className="wd-a4-error">{error}</p>}
-    <button id="wd-signin-btn" className="wd-a3-btn" type="submit" disabled={busy}>{busy ? "Signing in..." : "Sign in"}</button>
-    <p><Link id="wd-signup-link" href="/account/signup">Sign up</Link></p>
-  </form>;
+
+  return <main className="wd-auth-page">
+    <div className="wd-auth-intro"><span className="wd-auth-kicker">Kambaz account</span>
+      <h1>Welcome back</h1>
+      <p>Sign in to see your courses and their Pazza discussions.</p>
+    </div>
+    <form id="wd-signin-screen" className="wd-auth-card" onSubmit={submit}>
+      <label>Username<input className="wd-username" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Username" /></label>
+      <label>Password<input className="wd-password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" /></label>
+      {error && <p role="alert" className="wd-auth-error">{error}</p>}
+      <button id="wd-signin-btn" className="wd-a3-btn wd-auth-submit" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+      <p className="wd-auth-footer">New here? <Link id="wd-signup-link" href="/account/signup">Create an account</Link></p>
+      <p className="wd-auth-demo">Demo student: <strong>ada</strong> / <strong>123</strong></p>
+    </form>
+  </main>;
 }

@@ -29,7 +29,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }
   async function signup(user: User) {
     const created = await client.signup(user);
-    authSequence.current++; setCurrentUser(created); await refreshUsers(); return created;
+    authSequence.current++;
+    setCurrentUser(created);
+    // The account is already created; a failed list refresh must not report signup as failed.
+    void refreshUsers().catch(() => {});
+    return created;
   }
   async function updateProfile(user: User) {
     const saved = await client.updateProfile(user);

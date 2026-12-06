@@ -1,0 +1,28 @@
+.wd-a3-shell #wd-kambaz-account { display: flex; gap: 28px; align-items: flex-start; }
+.wd-a3-shell #wd-kambaz-account > div { min-width: 0; flex: 1; }
+.wd-account-nav { width: 150px; flex: none; display: flex; flex-direction: column; gap: 5px; padding-top: 27px; }
+.wd-account-nav a { padding: 10px 13px; color: #425167; text-decoration: none; border-left: 3px solid transparent; border-radius: 5px; font-size: 14px; }
+.wd-account-nav a:hover { background: #eef2f7; }
+.wd-account-nav a.active { background: #fff0f1; color: #98151c; border-left-color: #b71e26; font-weight: 700; }
+.wd-auth-page { max-width: 730px; margin: 24px auto 60px; }
+.wd-auth-intro { margin: 0 0 24px; }
+.wd-auth-kicker { display: block; color: #a71d27; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.wd-auth-intro h1 { margin: 8px 0 10px; font-size: clamp(28px, 4vw, 38px); line-height: 1.14; letter-spacing: -.025em; }
+.wd-auth-intro p { margin: 0; color: #536175; line-height: 1.5; }
+.wd-auth-card { display: flex; flex-direction: column; gap: 18px; padding: 32px; border: 1px solid #dce2eb; border-radius: 12px; background: white; box-shadow: 0 12px 28px #18243a0b; }
+.wd-auth-card label { display: flex; flex-direction: column; gap: 8px; min-width: 0; color: #273447; font-size: 14px; font-weight: 700; }
+.wd-auth-card input { box-sizing: border-box; width: 100%; min-width: 0; padding: 12px 13px; border: 1px solid #b9c5d3; border-radius: 7px; background: white; color: #202b3a; font: inherit; font-weight: 400; }
+.wd-auth-card input:focus-visible { outline: 3px solid #f2b7bc; outline-offset: 1px; border-color: #ad1e28; }
+.wd-auth-card input::placeholder { color: #738196; }
+.wd-auth-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.wd-auth-optional { color: #66748a; font-size: 12px; font-weight: 400; }
+.wd-auth-submit { align-self: flex-start; min-width: 150px; padding: 12px 19px; font-size: 15px; }
+.wd-auth-error { margin: 0; padding: 11px 13px; color: #981b26; background: #fff2f3; border-left: 3px solid #bd2630; border-radius: 4px; font-size: 14px; }
+.wd-auth-footer { margin: 0; font-size: 14px; color: #536175; }
+.wd-auth-footer a { color: #a71d27; font-weight: 700; }
+.wd-auth-demo { margin: 0; padding-top: 13px; border-top: 1px solid #e9edf2; color: #58677b; font-size: 13px; }
+.wd-unavailable { min-height: calc(100vh - 90px); display: grid; place-items: center; padding: 24px; }
+.wd-unavailable-card { width: min(100%, 560px); padding: clamp(28px, 5vw, 48px); background: #fff; border: 1px solid #dce2eb; border-radius: 12px; box-shadow: 0 12px 28px #18243a0b; text-align: center; }
+.wd-unavailable-card h1 { margin: 9px 0 13px; font-size: clamp(27px, 4vw, 36px); }
+.wd-unavailable-card p { margin: 0 auto 28px; max-width: 40ch; color: #536175; line-height: 1.55; }
+@media (max-width: 700px) { .wd-a3-shell #wd-kambaz-account { flex-direction: column; gap: 12px; } .wd-a3-shell #wd-kambaz-account > div { width: 100%; } .wd-account-nav { width: 100%; flex-direction: row; padding: 0 0 8px; border-bottom: 1px solid #dce2eb; } .wd-account-nav a { border-left: 0; border-bottom: 3px solid transparent; } .wd-account-nav a.active { border-left: 0; border-bottom-color: #b71e26; } .wd-auth-page { margin: 12px auto 32px; } .wd-auth-card { padding: 22px; } .wd-auth-grid { grid-template-columns: 1fr; } .wd-unavailable { padding: 0; } }
