@@ -16,6 +16,7 @@ import "./pazza.css";
 const Editor = dynamic(() => import("react-quill-new"), { ssr: false });
 const label = (date: string) => new Date(date).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 const plain = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+type PostFilter = "ALL" | "UNREAD" | "UNANSWERED" | "UNRESOLVED" | "RESOLVED";
 const errorText = (error: unknown) => {
   if (typeof error === "object" && error && "response" in error) {
     const response = (error as { response?: { data?: { message?: string } } }).response;
@@ -54,6 +55,7 @@ function Pazza() {
   const [posts, setPosts] = useState<Post[]>([]); const [detail, setDetail] = useState<Detail | null>(null);
   const [stats, setStats] = useState<pazza.Stats | null>(null); const [members, setMembers] = useState<User[]>([]);
   const [search, setSearch] = useState(""); const [open, setOpen] = useState(true);
+  const [postFilter, setPostFilter] = useState<PostFilter>("ALL");
   const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
   const [type, setType] = useState<"QUESTION" | "NOTE">("QUESTION");
   const [audience, setAudience] = useState<"ALL" | "SELECTED">("ALL");
@@ -117,8 +119,15 @@ function Pazza() {
     url({ post: post._id, folder: null });
     });
   };
-  const filtered = posts.filter((post) => (!folder || post.folders.includes(folder)) &&
-    `${post.summary} ${plain(post.details)}`.toLowerCase().includes(search.toLowerCase()));
+  const filtered = posts.filter((post) => {
+    const statusMatches = postFilter === "ALL" ||
+      (postFilter === "UNREAD" && !post.viewedBy.includes(currentUser?._id || "")) ||
+      (postFilter === "UNANSWERED" && post.type === "QUESTION" && !post.answered) ||
+      (postFilter === "UNRESOLVED" && post.type === "QUESTION" && !post.resolved) ||
+      (postFilter === "RESOLVED" && post.type === "QUESTION" && post.resolved);
+    return statusMatches && (!folder || post.folders.includes(folder)) &&
+      `${post.summary} ${plain(post.details)}`.toLowerCase().includes(search.toLowerCase());
+  });
   const safe = (html: string) => ({ __html: DOMPurify.sanitize(html) });
   const discussion = (row: Discussion, depth = 0): React.ReactNode => <div key={row._id} className="pz-discussion" style={{ marginLeft: Math.min(depth, 4) * 22 }}>
     <div className="pz-meta">{row.authorName} · {label(row.createdAt)}</div>
@@ -148,10 +157,20 @@ function Pazza() {
       <button aria-label={open ? "Hide posts" : "Show posts"} onClick={() => setOpen(!open)}>{open ? "◀" : "▶"}</button>
       {open && <><button className="pz-primary" onClick={newPost}>New Post</button>
         <label>Search Posts<input placeholder="Search posts" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
+        <div className="pz-list-filters" role="group" aria-label="Filter posts by status">
+          {([ ["ALL", "All"], ["UNREAD", "Unread"], ["UNANSWERED", "Unanswered"],
+            ["UNRESOLVED", "Unresolved"], ["RESOLVED", "Resolved"] ] as [PostFilter, string][]).map(([value, title]) =>
+            <button key={value} type="button" className={postFilter === value ? "pz-selected" : ""}
+              aria-pressed={postFilter === value} onClick={() => { setPostFilter(value); url({ post: null }); }}>{title}</button>)}
+        </div>
         {[...groups(filtered)].map(([group, items]) => <details key={group} open><summary>{group} ({items.length})</summary>
-          {items.map((p) => <button key={p._id} className={`pz-post-link ${selected === p._id ? "pz-selected" : ""}`}
-            onClick={() => url({ post: p._id })}><strong>{p.summary}</strong><small>{p.authorRole === "STUDENT" ? "Student" : "Instructor"} · {label(p.createdAt)}</small>
-            <span>{plain(p.details).slice(0, 140)}</span></button>)}</details>)}
+          {items.map((p) => <button key={p._id} className={`pz-post-link ${selected === p._id ? "pz-selected" : ""} ${!p.viewedBy.includes(currentUser._id) ? "pz-unread" : ""}`}
+            onClick={() => url({ post: p._id })}><strong>{!p.viewedBy.includes(currentUser._id) && <span className="pz-unread-dot" aria-label="Unread post" />} {p.summary}</strong>
+            <small>{p.authorRole === "STUDENT" ? "Student" : "Instructor"} · {label(p.createdAt)}</small>
+            <span className="pz-excerpt">{plain(p.details).slice(0, 140)}</span>
+            <span className="pz-post-status">{p.type === "NOTE" ? <em>Note</em> : <>
+              <em className={p.resolved ? "pz-done" : ""}>{p.resolved ? "Resolved" : "Unresolved"}</em>
+              {!p.answered && <em className="pz-awaiting">Unanswered</em>}</>}</span></button>)}</details>)}
         {!filtered.length && <p>No posts found.</p>}</>}
     </aside><section className="pz-content">
       {creating ? <><h2>New Post</h2><div className="pz-tabs"><button className={type === "QUESTION" ? "pz-selected" : ""} onClick={() => setType("QUESTION")}>Question</button>
@@ -167,6 +186,11 @@ function Pazza() {
         <div className="pz-actions"><button disabled={busy} className="pz-primary" onClick={publish}>Post My {type === "QUESTION" ? "Question" : "Note"}</button>
           <button onClick={() => url({ post: null })}>Cancel</button></div></>
       : selected && detail?._id === selected ? <><h2>{detail.summary}</h2><div className="pz-meta">{detail.authorName} · {label(detail.createdAt)} · {detail.viewedBy.length} views · {folders.filter((f) => detail.folders.includes(f._id)).map((f) => f.name).join(", ")}</div>
+        {detail.type === "QUESTION" && <div className="pz-resolution"><span className={detail.resolved ? "pz-chip pz-done" : "pz-chip"}>
+          {detail.resolved ? "Resolved" : "Unresolved"}</span>
+          {(detail.author === currentUser._id || teacher) && <button type="button" disabled={busy}
+            onClick={() => void run(() => pazza.setResolved(cid, selected, !detail.resolved), true)}>
+            Mark {detail.resolved ? "unresolved" : "resolved"}</button>}</div>}
         {editing ? <><label>Summary<input maxLength={100} value={summary} onChange={(e) => setSummary(e.target.value)} /></label>
           <label>Details</label><Editor theme="snow" placeholder="Update the details" value={body} onChange={setBody} />
           <button onClick={() => void run(async () => { await pazza.editPost(cid, selected, { summary, details: body }); setEditing(false); }, true)}>Save</button><button onClick={() => setEditing(false)}>Cancel</button></>

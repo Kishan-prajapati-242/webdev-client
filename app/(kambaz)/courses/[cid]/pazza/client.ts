@@ -2,7 +2,8 @@ import { api } from "../../client";
 
 export type Folder = { _id: string; name: string; course: string };
 export type Post = { _id: string; author: string; authorName: string; authorRole: string; type: "QUESTION" | "NOTE";
-  summary: string; details: string; folders: string[]; visibleTo: string[]; viewedBy: string[]; createdAt: string };
+  summary: string; details: string; folders: string[]; visibleTo: string[]; viewedBy: string[];
+  resolved: boolean; answered: boolean; createdAt: string };
 export type Answer = { _id: string; author: string; authorName: string; authorRole: string; text: string; createdAt: string };
 export type Discussion = { _id: string; parent: string | null; author: string; authorName: string;
   text: string; resolved: boolean; createdAt: string };
@@ -19,6 +20,8 @@ export const posts = async (cid: string) => (await api.get<Post[]>(`${base(cid)}
 export const detail = async (cid: string, id: string) => (await api.get<Detail>(item(cid, id))).data;
 export const addPost = async (cid: string, body: object) => (await api.post<Post>(`${base(cid)}/posts`, body)).data;
 export const editPost = async (cid: string, id: string, body: object) => (await api.put<Post>(item(cid, id), body)).data;
+export const setResolved = async (cid: string, id: string, resolved: boolean) =>
+  (await api.put<Post>(`${item(cid, id)}/resolution`, { resolved })).data;
 export const deletePost = async (cid: string, id: string) => (await api.delete(item(cid, id))).data;
 export const addAnswer = async (cid: string, id: string, text: string) => (await api.post(`${item(cid, id)}/answers`, { text })).data;
 export const editAnswer = async (cid: string, id: string, aid: string, text: string) =>

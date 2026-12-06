@@ -70,6 +70,17 @@
 .pz .pz-post-link.pz-selected { border-color: #94bddb; box-shadow: inset 3px 0 #246391; }
 .pz-post-link strong { line-height: 1.35; }
 .pz-post-link span { line-height: 1.4; }
+.pz-list-filters { display: flex; flex-wrap: wrap; gap: 5px; padding-bottom: 12px; }
+.pz-list-filters button { min-height: 32px; padding: 5px 8px; margin: 0; font-size: .8rem; }
+.pz .pz-post-link.pz-unread { background: #f2f8fc; }
+.pz .pz-post-link.pz-selected { background: #daeaf6; }
+.pz .pz-post-link.pz-unread strong { color: #12486f; }
+.pz .pz-post-link .pz-unread-dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: #246391; vertical-align: middle; }
+.pz .pz-post-link .pz-post-status { display: flex; flex-wrap: wrap; gap: 5px; overflow: visible; -webkit-line-clamp: unset; }
+.pz-post-status em, .pz-chip { display: inline-flex; align-items: center; border: 1px solid #cbd9e5; border-radius: 999px; padding: 3px 8px; background: #f1f5f8; color: #37516a; font-size: .74rem; font-style: normal; font-weight: 700; }
+.pz-post-status .pz-awaiting { border-color: #ead4a5; background: #fff8e8; color: #805816; }
+.pz-post-status .pz-done, .pz-chip.pz-done { border-color: #add8c2; background: #edf8f1; color: #206346; }
+.pz-resolution { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 15px 0 6px; }
 .pz-content { padding: 26px clamp(20px, 3vw, 38px) 40px; }
 .pz-content h2 { font-size: clamp(1.5rem, 2.4vw, 1.8rem); line-height: 1.2; margin-bottom: 12px; letter-spacing: -.02em; }
 .pz-content h3 { padding-bottom: 9px; margin: 30px 0 14px; font-size: 1.2rem; }
