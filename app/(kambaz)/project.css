@@ -1,0 +1,12 @@
+.wd-project-home { max-width: 820px; margin: 42px auto; padding: 34px; color: #253044; }
+.wd-project-kicker { color: #a51b27; font-weight: 700; letter-spacing: .04em; }
+.wd-project-home h1 { font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.08; margin: 12px 0; }
+.wd-project-lead { font-size: 1.2rem; max-width: 590px; color: #526071; }
+.wd-project-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 40px; }
+.wd-project-actions a { display: inline-block; padding: 11px 16px; border-radius: 6px; border: 1px solid #b9c6d4; color: #223e5b; font-weight: 650; }
+.wd-project-actions a.wd-project-primary { background: #b11925; border-color: #b11925; color: #fff; }
+.wd-project-home section { border-top: 1px solid #dce2e9; padding: 22px 0; }
+.wd-project-home h2 { font-size: 1.25rem; margin: 0 0 10px; }
+.wd-project-home ul { padding-left: 22px; line-height: 1.9; }
+.wd-project-home li a { color: #24547d; text-decoration: underline; }
+@media (max-width: 720px) { .wd-project-home { margin: 12px auto; padding: 22px; } }

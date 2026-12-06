@@ -1,3 +1,6 @@
-export default function Piazza() {
-  return <h3>Piazza</h3>;
+import { redirect } from "next/navigation";
+
+export default async function Piazza({ params }: { params: Promise<{ cid: string }> }) {
+  const { cid } = await params;
+  redirect(`/courses/${encodeURIComponent(cid)}/pazza`);
 }

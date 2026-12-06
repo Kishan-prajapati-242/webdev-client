@@ -1,0 +1,49 @@
+.pz { max-width: 1200px; color: #26354a; background: #fff; border: 1px solid #d9e1ea; border-radius: 9px; overflow: clip; }
+.pz button, .pz input, .pz textarea { font: inherit; }
+.pz button { cursor: pointer; background: #fff; color: #24547d; border: 1px solid #d4dfeb; border-radius: 5px; padding: 6px 10px; margin: 3px; }
+.pz button:hover { background: #f0f6fb; }
+.pz button:disabled { opacity: .5; cursor: default; }
+.pz .pz-primary { background: #246391; color: white; border-color: #246391; }
+.pz .pz-primary:hover { background: #194b71; }
+.pz-top { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 14px 18px; background: #eff5fa; border-bottom: 1px solid #cbdbe8; }
+.pz-top strong { font-size: 1.4rem; color: #174c77; }
+.pz-top a { color: #24547d; text-decoration: none; padding: 5px; }
+.pz-top a.pz-active { border-bottom: 3px solid #246391; font-weight: 700; }
+.pz-user { margin-left: auto; }
+.pz-filters { position: sticky; top: 58px; z-index: 3; padding: 6px 12px; background: #f8fafc; border-bottom: 1px solid #dbe2ec; display: flex; gap: 4px; overflow-x: auto; }
+.pz button.pz-selected { background: #e2f0f9; color: #153c5b; font-weight: 700; }
+.pz-main { display: flex; min-height: 540px; }
+.pz-sidebar { flex: 0 0 310px; width: 310px; border-right: 1px solid #d9e1ea; padding: 14px; }
+.pz-sidebar.pz-closed { flex-basis: 54px; width: 54px; }
+.pz-sidebar > label { display: block; margin: 10px 0; }
+.pz label { font-weight: 600; }
+.pz input:not([type=checkbox]):not([type=radio]), .pz textarea { width: 100%; min-width: 0; border: 1px solid #aab9c9; border-radius: 5px; padding: 8px; margin: 5px 0 10px; }
+.pz input[type=checkbox], .pz input[type=radio] { margin-right: 6px; }
+.pz-sidebar details { border-top: 1px solid #dce5ee; padding: 8px 0; }
+.pz-sidebar summary { font-weight: 700; cursor: pointer; }
+.pz .pz-post-link { width: 100%; display: grid; text-align: left; margin: 4px 0; padding: 10px; gap: 4px; white-space: normal; }
+.pz-post-link span { color: #586777; font-size: .9rem; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.pz-post-link small, .pz-meta { font-size: .82rem; color: #687887; }
+.pz-content { min-width: 0; flex: 1; padding: 20px 24px; }
+.pz-content h2 { font-size: 1.4rem; margin: 0 0 12px; }
+.pz-content h3 { margin: 26px 0 10px; border-bottom: 1px solid #e5ebf1; }
+.pz-content fieldset { border: 1px solid #dce5ee; border-radius: 6px; padding: 12px; margin: 14px 0; }
+.pz-content fieldset label { display: block; font-weight: 400; padding: 3px; }
+.pz-content .ql-container { min-height: 140px; margin-bottom: 12px; }
+.pz-actions { display: flex; gap: 5px; margin: 12px 0; }
+.pz-actions-menu { display: inline-block; vertical-align: middle; margin: 4px 8px; }
+.pz-actions-menu summary { cursor: pointer; color: #24547d; }
+.pz-rich { line-height: 1.6; overflow-wrap: anywhere; margin: 16px 0; }
+.pz-rich ol, .pz-rich ul { padding-left: 24px; }
+.pz-answer, .pz-discussion { padding: 12px; border: 1px solid #e2e8f0; border-radius: 6px; margin: 10px 0; }
+.pz-discussion p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pz-reply { display: flex; gap: 5px; align-items: center; }
+.pz-reply input { flex: 1; }
+.pz-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pz-stats span { border: 1px solid #dce5ee; padding: 14px; border-radius: 6px; display: flex; justify-content: space-between; }
+.pz-error { color: #942e30; background: #fff1f1; padding: 10px; }
+.pz-manage { padding: 0 20px 24px; }
+.pz-manage .pz-top { margin: 0 -20px 20px; }
+.pz-folders > div { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #dce5ee; padding: 5px; }
+.pz-folders input:not([type=checkbox]) { max-width: 240px; }
+@media (max-width: 720px) { .pz-main { flex-direction: column; } .pz-sidebar { width: 100%; flex-basis: auto; border-right: 0; border-bottom: 1px solid #d9e1ea; } .pz-sidebar.pz-closed { width: 100%; flex-basis: auto; } .pz-content { padding: 16px; } .pz-filters { position: static; } .pz-stats { grid-template-columns: 1fr; } }
