@@ -3,7 +3,9 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useAccount } from "../../../../account/AccountContext";
+import type { User } from "../../../../account/AccountContext";
 import { useCoursesStore } from "../../../../store/coursesStore";
+import { findPeopleForCourse } from "../../../client";
 import * as pazza from "../client";
 import "../pazza.css";
 
@@ -14,11 +16,13 @@ export default function Manage() {
   const teacher = currentUser?.role === "FACULTY" || currentUser?.role === "TA";
   const [tab, setTab] = useState<"class" | "folders">("folders");
   const [folders, setFolders] = useState<pazza.Folder[]>([]);
+  const [members, setMembers] = useState<User[]>([]);
   const [newName, setNewName] = useState(""); const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState(""); const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState("");
   const refresh = useCallback(() => pazza.folders(cid).then(setFolders), [cid]);
   useEffect(() => { if (teacher) void refresh().catch(() => setError("Could not load folders.")); }, [teacher, refresh]);
+  useEffect(() => { if (teacher) void findPeopleForCourse(cid).then(setMembers).catch(() => setError("Could not load the class roster.")); }, [teacher, cid]);
   useEffect(() => { if (currentUser && !teacher) router.replace(`/courses/${cid}/pazza`); }, [currentUser, teacher, cid, router]);
   const run = async (action: () => Promise<unknown>) => {
     setError("");
@@ -37,14 +41,16 @@ export default function Manage() {
       <button type="button" className={tab === "class" ? "pz-selected" : ""} onClick={() => setTab("class")}>Class</button>
       <button type="button" className={tab === "folders" ? "pz-selected" : ""} onClick={() => setTab("folders")}>Manage Folders</button>
     </nav>
-    {tab === "class" ? <p>Use Manage Folders to organize questions and notes for this course.</p> : <><h3>Manage Folders</h3>
+    {tab === "class" ? <div className="pz-roster"><h3>Class roster <small>({members.length})</small></h3>
+      <p>People enrolled in {course?.name || cid}. Use Manage Folders to organize questions and notes.</p>
+      <ul>{members.map((member) => <li key={member._id}><span>{member.firstName} {member.lastName}</span><small>{member.role}</small></li>)}</ul></div> : <><h3>Manage Folders</h3>
     {error && <p className="pz-error" role="alert">{error}</p>}
     <form onSubmit={(event) => { event.preventDefault(); void run(async () => { await pazza.addFolder(cid, newName); setNewName(""); }); }}>
       <label>New folder name<input value={newName} placeholder="e.g. hw4" required onChange={(e) => setNewName(e.target.value)} /></label>
       <button className="pz-primary" type="submit">Add Folder</button></form>
     <div className="pz-folders">{folders.map((folder) => <div key={folder._id}>
       <label><input type="checkbox" checked={selected.includes(folder._id)} onChange={() => setSelected(selected.includes(folder._id) ? selected.filter((id) => id !== folder._id) : [...selected, folder._id])} /> Select {folder.name}</label>
-      {editing === folder._id ? <><input aria-label={`New name for ${folder.name}`} value={draft} onChange={(e) => setDraft(e.target.value)} />
+      {editing === folder._id ? <><input aria-label={`New name for ${folder.name}`} placeholder="Folder name" value={draft} onChange={(e) => setDraft(e.target.value)} />
         <button onClick={() => void run(async () => { await pazza.renameFolder(cid, folder._id, draft); setEditing(null); })}>Save</button>
         <button onClick={() => setEditing(null)}>Cancel</button></> : <button onClick={() => { setEditing(folder._id); setDraft(folder.name); }}>Edit</button>}
     </div>)}</div>

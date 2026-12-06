@@ -106,18 +106,24 @@ function Pazza() {
     setSummary(""); setBody(""); setChosen([]); setRecipients([]); setType("QUESTION"); setAudience("ALL");
     url({ post: null, fresh: true });
   };
-  const publish = () => void run(async () => {
+  const publish = () => {
+    if (!summary.trim() || !plain(body) || !chosen.length || (audience === "SELECTED" && !recipients.length)) {
+      setError("Add a summary, details, at least one folder, and a recipient for individual posts.");
+      return;
+    }
+    void run(async () => {
     const post = await pazza.addPost(cid, { type, summary, details: body, folders: chosen, audience, visibleTo: recipients });
     setSearch("");
     url({ post: post._id, folder: null });
-  });
+    });
+  };
   const filtered = posts.filter((post) => (!folder || post.folders.includes(folder)) &&
     `${post.summary} ${plain(post.details)}`.toLowerCase().includes(search.toLowerCase()));
   const safe = (html: string) => ({ __html: DOMPurify.sanitize(html) });
   const discussion = (row: Discussion, depth = 0): React.ReactNode => <div key={row._id} className="pz-discussion" style={{ marginLeft: Math.min(depth, 4) * 22 }}>
     <div className="pz-meta">{row.authorName} · {label(row.createdAt)}</div>
     <p>{row.text}</p>
-    {!row.parent && <button type="button" onClick={() => void run(() => pazza.editDiscussion(cid, selected!, row._id, { resolved: !row.resolved }), true)}>
+    {!row.parent && (row.author === currentUser?._id || teacher) && <button type="button" onClick={() => void run(() => pazza.editDiscussion(cid, selected!, row._id, { resolved: !row.resolved }), true)}>
       {row.resolved ? "Resolved · mark unresolved" : "Unresolved · mark resolved"}</button>}
     {(row.author === currentUser?._id || teacher) && <details className="pz-actions-menu"><summary>Actions</summary>
       <button type="button" onClick={() => { const value = window.prompt("Edit discussion", row.text); if (value !== null) void run(() => pazza.editDiscussion(cid, selected!, row._id, { text: value }), true); }}>Edit</button>
@@ -157,12 +163,12 @@ function Pazza() {
         <fieldset><legend>Select Folders (at least one)</legend>{folders.map((f) => <label key={f._id}><input type="checkbox" checked={chosen.includes(f._id)} onChange={() => setChosen(chosen.includes(f._id) ? chosen.filter((id) => id !== f._id) : [...chosen, f._id])} /> {f.name}</label>)}
           {teacher && <Link href={`/courses/${cid}/pazza/manage`}>Manage folders</Link>}</fieldset>
         <label>Summary (100 characters maximum)<input maxLength={100} required placeholder="Short title" value={summary} onChange={(e) => setSummary(e.target.value)} /></label>
-        <label>Details</label><Editor theme="snow" value={body} onChange={setBody} />
+        <label>Details</label><Editor theme="snow" placeholder="Explain your question or note" value={body} onChange={setBody} />
         <div className="pz-actions"><button disabled={busy} className="pz-primary" onClick={publish}>Post My {type === "QUESTION" ? "Question" : "Note"}</button>
           <button onClick={() => url({ post: null })}>Cancel</button></div></>
       : selected && detail?._id === selected ? <><h2>{detail.summary}</h2><div className="pz-meta">{detail.authorName} · {label(detail.createdAt)} · {detail.viewedBy.length} views · {folders.filter((f) => detail.folders.includes(f._id)).map((f) => f.name).join(", ")}</div>
         {editing ? <><label>Summary<input maxLength={100} value={summary} onChange={(e) => setSummary(e.target.value)} /></label>
-          <label>Details</label><Editor theme="snow" value={body} onChange={setBody} />
+          <label>Details</label><Editor theme="snow" placeholder="Update the details" value={body} onChange={setBody} />
           <button onClick={() => void run(async () => { await pazza.editPost(cid, selected, { summary, details: body }); setEditing(false); }, true)}>Save</button><button onClick={() => setEditing(false)}>Cancel</button></>
         : <div className="pz-rich" dangerouslySetInnerHTML={safe(detail.details)} />}
         {(detail.author === currentUser._id || teacher) && !editing && <div className="pz-actions"><button onClick={() => { setSummary(detail.summary); setBody(detail.details); setEditing(true); }}>Edit</button>
@@ -170,7 +176,7 @@ function Pazza() {
           <button onClick={() => { if (window.confirm("Delete this post?")) void run(async () => { await pazza.deletePost(cid, selected); url({ post: null }); }); }}>Delete</button></details></div>}
         {detail.type === "QUESTION" && <><h3>Student’s Answers</h3><AnswerList role="STUDENT" {...{ cid, detail, currentUser, teacher, busy, run, selected }} />
           <h3>Instructor’s Answers</h3><AnswerList role="FACULTY" {...{ cid, detail, currentUser, teacher, busy, run, selected }} />
-          {!(detail.answers.some((a) => a.authorRole === (teacher ? "FACULTY" : "STUDENT"))) && <><label>Your answer</label><Editor theme="snow" value={answer} onChange={setAnswer} />
+          {!(detail.answers.some((a) => a.authorRole === (teacher ? "FACULTY" : "STUDENT"))) && <><label>Your answer</label><Editor theme="snow" placeholder="Write your answer" value={answer} onChange={setAnswer} />
             <button className="pz-primary" disabled={busy} onClick={() => void run(async () => { await pazza.addAnswer(cid, selected, answer); setAnswer(""); }, true)}>Post answer</button></>}</>}
         <h3>Follow-up Discussion</h3><label>Start a new follow-up discussion<textarea placeholder="Write a follow-up" value={followup} onChange={(e) => setFollowup(e.target.value)} /></label>
         <button disabled={busy} onClick={() => void run(async () => { await pazza.addDiscussion(cid, selected, followup); setFollowup(""); }, true)}>Post follow-up</button>

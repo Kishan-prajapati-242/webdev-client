@@ -25,4 +25,43 @@
 .wd-unavailable-card { width: min(100%, 560px); padding: clamp(28px, 5vw, 48px); background: #fff; border: 1px solid #dce2eb; border-radius: 12px; box-shadow: 0 12px 28px #18243a0b; text-align: center; }
 .wd-unavailable-card h1 { margin: 9px 0 13px; font-size: clamp(27px, 4vw, 36px); }
 .wd-unavailable-card p { margin: 0 auto 28px; max-width: 40ch; color: #536175; line-height: 1.55; }
+.wd-a3-shell { background: #f4f6f9; }
+.wd-a3-shell input, .wd-a3-shell textarea, .wd-a3-shell select { box-sizing: border-box; }
+.wd-a3-side { width: 112px; background: #18202b; }
+.wd-a3-side a { transition: background .15s ease, color .15s ease; }
+.wd-a3-side a:hover { background: #2d3745; opacity: 1; }
+.wd-a3-side a[aria-current=page], .wd-a3-side a.wd-active { background: #fff; color: #a71923; }
+.wd-a3-content { padding-top: 38px; }
+.wd-a3-course-links a:hover { background: #fff; opacity: 1; }
+.wd-a3-btn, .wd-auth-submit { transition: background .15s ease, transform .15s ease; }
+.wd-a3-btn:hover, .wd-auth-submit:hover { filter: brightness(.94); }
+.wd-a3-btn:focus-visible, .wd-account-nav a:focus-visible { outline: 3px solid #df9b44; outline-offset: 2px; }
+#wd-profile-screen { box-sizing: border-box; width: min(100%, 880px); max-width: 880px; margin: 0 auto 48px; padding: clamp(24px, 4vw, 42px); gap: 24px; border-radius: 12px; box-shadow: 0 12px 28px #18243a0b; }
+.wd-profile-heading { padding-bottom: 20px; border-bottom: 1px solid #e6eaf0; }
+.wd-profile-heading h1 { margin: 8px 0; font-size: clamp(28px, 4vw, 34px); letter-spacing: -.025em; }
+.wd-profile-heading p { margin: 0; color: #56657a; line-height: 1.5; }
+#wd-profile-screen .wd-a4-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 24px; margin: 0; }
+#wd-profile-screen .wd-a4-form-grid label { min-width: 0; gap: 8px; font-size: 14px; color: #344257; }
+#wd-profile-screen .wd-a4-form-grid input { box-sizing: border-box; display: block; width: 100%; min-width: 0; max-width: 100%; padding: 12px 13px; border-radius: 7px; }
+#wd-profile-screen .wd-a4-form-grid input:focus-visible, #wd-dashboard input:focus-visible, #wd-dashboard textarea:focus-visible { outline: 3px solid #f2b7bc; outline-offset: 1px; border-color: #ad1e28; }
+#wd-profile-screen #wd-role { color: #536175; background: #f3f5f8; cursor: default; }
+#wd-profile-screen .wd-a4-actions { border-top: 1px solid #e6eaf0; padding-top: 20px; margin: 0; }
+#wd-dashboard .wd-a4-course-form { box-sizing: border-box; max-width: 960px; border-radius: 12px; padding: 26px; box-shadow: 0 9px 25px #18243a08; }
+#wd-dashboard .wd-a4-course-form h2 { margin-top: 0; }
+#wd-dashboard .wd-a4-form-grid label { min-width: 0; }
+#wd-dashboard .wd-a4-form-grid input, #wd-dashboard .wd-a4-form-grid textarea { box-sizing: border-box; display: block; width: 100%; min-width: 0; max-width: 100%; }
+#wd-dashboard .wd-a3-card { border-radius: 12px; }
+#wd-dashboard .wd-a3-card-inner { padding: 20px; }
+#wd-dashboard .wd-a4-card-actions { border-top: 1px solid #e8ecf1; padding: 12px 16px; }
+#wd-home { max-width: 970px; }
+.wd-course-welcome { padding: clamp(26px, 4vw, 42px); border: 1px solid #dce2eb; border-radius: 12px; background: #fff; box-shadow: 0 12px 28px #18243a0b; }
+.wd-course-welcome h2 { margin: 12px 0; font-size: clamp(28px, 4vw, 36px); letter-spacing: -.025em; }
+.wd-course-welcome p { max-width: 65ch; margin: 0; color: #536175; line-height: 1.55; }
+.wd-course-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.wd-course-modules { padding: 18px 4px 30px; }
+.wd-course-modules h3 { font-size: 21px; margin: 10px 0 14px; }
+.wd-course-modules ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.wd-course-modules li { padding: 14px 17px; background: #fff; border: 1px solid #dce2eb; border-radius: 8px; }
+.wd-course-modules p { color: #536175; }
 @media (max-width: 700px) { .wd-a3-shell #wd-kambaz-account { flex-direction: column; gap: 12px; } .wd-a3-shell #wd-kambaz-account > div { width: 100%; } .wd-account-nav { width: 100%; flex-direction: row; padding: 0 0 8px; border-bottom: 1px solid #dce2eb; } .wd-account-nav a { border-left: 0; border-bottom: 3px solid transparent; } .wd-account-nav a.active { border-left: 0; border-bottom-color: #b71e26; } .wd-auth-page { margin: 12px auto 32px; } .wd-auth-card { padding: 22px; } .wd-auth-grid { grid-template-columns: 1fr; } .wd-unavailable { padding: 0; } }
+@media (max-width: 700px) { .wd-a3-content { padding-top: 20px; } #wd-profile-screen { margin: 0 auto 30px; padding: 22px; } #wd-profile-screen .wd-a4-form-grid { grid-template-columns: 1fr; gap: 16px; } #wd-dashboard .wd-a4-course-form { padding: 20px; } .wd-course-welcome { padding: 24px; } }
