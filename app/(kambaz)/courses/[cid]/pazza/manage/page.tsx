@@ -47,6 +47,11 @@ export default function Manage() {
       setError(response?.data?.message || "Could not save. Please try again.");
     }
   };
+  const moveFolder = (index: number, change: -1 | 1) => {
+    const ids = folders.map((folder) => folder._id);
+    [ids[index], ids[index + change]] = [ids[index + change], ids[index]];
+    void run(() => pazza.reorderFolders(cid, ids));
+  };
   if (!teacher) return <p>Manage Class is for instructors only.</p>;
   return <section className="pz pz-manage">
     <header className="pz-top"><strong>Pazza</strong><span>{course?.name || cid}</span>
@@ -64,8 +69,11 @@ export default function Manage() {
     <form onSubmit={(event) => { event.preventDefault(); void run(async () => { await pazza.addFolder(cid, newName); setNewName(""); }); }}>
       <label>New folder name<input value={newName} placeholder="e.g. hw4" required onChange={(e) => setNewName(e.target.value)} /></label>
       <button className="pz-primary" type="submit">Add Folder</button></form>
-    <div className="pz-folders">{folders.map((folder) => <div key={folder._id}>
+    <p>Use the arrows to reorder folders for everyone in this course.</p>
+    <div className="pz-folders">{folders.map((folder, index) => <div key={folder._id}>
       <label><input type="checkbox" checked={selected.includes(folder._id)} onChange={() => setSelected(selected.includes(folder._id) ? selected.filter((id) => id !== folder._id) : [...selected, folder._id])} /> Select {folder.name}</label>
+      <button type="button" aria-label={`Move ${folder.name} up`} disabled={index === 0} onClick={() => moveFolder(index, -1)}>↑</button>
+      <button type="button" aria-label={`Move ${folder.name} down`} disabled={index === folders.length - 1} onClick={() => moveFolder(index, 1)}>↓</button>
       {editing === folder._id ? <><input aria-label={`New name for ${folder.name}`} placeholder="Folder name" value={draft} onChange={(e) => setDraft(e.target.value)} />
         <button onClick={() => void run(async () => { await pazza.renameFolder(cid, folder._id, draft); setEditing(null); })}>Save</button>
         <button onClick={() => setEditing(null)}>Cancel</button></> : <button onClick={() => { setEditing(folder._id); setDraft(folder.name); }}>Edit</button>}

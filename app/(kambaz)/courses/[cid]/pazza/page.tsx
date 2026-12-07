@@ -58,6 +58,7 @@ function Pazza() {
   const [stats, setStats] = useState<pazza.Stats | null>(null); const [members, setMembers] = useState<User[]>([]);
   const [search, setSearch] = useState(""); const [open, setOpen] = useState(true);
   const [postFilter, setPostFilter] = useState<PostFilter>("ALL");
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const preferencesKey = currentUser ? `pazza:prefs:v1:${currentUser._id}:${cid}` : null;
   const loadedPreferences = useRef<string | null>(null);
   const savePreferences = (changes: Record<string, unknown>) => {
@@ -73,10 +74,13 @@ function Pazza() {
     try {
       const saved = JSON.parse(localStorage.getItem(preferencesKey) || "{}");
       queueMicrotask(() => {
-        if (typeof saved.search === "string") setSearch(saved.search);
-        if (typeof saved.open === "boolean") setOpen(saved.open);
-        if (["ALL", "UNREAD", "UNANSWERED", "UNRESOLVED", "RESOLVED"].includes(saved.postFilter))
-          setPostFilter(saved.postFilter);
+        setSearch(typeof saved.search === "string" ? saved.search : "");
+        setOpen(typeof saved.open === "boolean" ? saved.open : true);
+        setPostFilter(["ALL", "UNREAD", "UNANSWERED", "UNRESOLVED", "RESOLVED"].includes(saved.postFilter)
+          ? saved.postFilter : "ALL");
+        setExpandedGroups(saved.expandedGroups && typeof saved.expandedGroups === "object" && !Array.isArray(saved.expandedGroups)
+          ? Object.fromEntries(Object.entries(saved.expandedGroups)
+            .filter((entry): entry is [string, boolean] => typeof entry[1] === "boolean")) : {});
       });
       if (!params.get("post") && !params.get("folder") && !params.get("new") && (saved.post || saved.folder)) {
         const query = new URLSearchParams();
@@ -212,7 +216,12 @@ function Pazza() {
             <button key={value} type="button" className={postFilter === value ? "pz-selected" : ""}
               aria-pressed={postFilter === value} onClick={() => { setPostFilter(value); savePreferences({ postFilter: value }); url({ post: null }); }}>{title}</button>)}
         </div>
-        {[...groups(filtered)].map(([group, items]) => <details key={group} open><summary>{group} ({items.length})</summary>
+        {[...groups(filtered)].map(([group, items]) => <details key={group} open={expandedGroups[group] ?? true}>
+          <summary onClick={(event) => {
+            event.preventDefault();
+            const next = { ...expandedGroups, [group]: !(expandedGroups[group] ?? true) };
+            setExpandedGroups(next); savePreferences({ expandedGroups: next });
+          }}>{group} ({items.length})</summary>
           {!items.length && <p className="pz-empty-group">No posts in this period.</p>}
           {items.map((p) => <button key={p._id} className={`pz-post-link ${selected === p._id ? "pz-selected" : ""} ${!p.viewedBy.includes(currentUser._id) ? "pz-unread" : ""}`}
             onClick={() => url({ post: p._id })}><strong>{!p.viewedBy.includes(currentUser._id) && <span className="pz-unread-dot" aria-label="Unread post" />} {p.summary}</strong>
@@ -230,7 +239,7 @@ function Pazza() {
         {audience === "SELECTED" && <fieldset><legend>Select recipients</legend>{[({ _id: "INSTRUCTORS", firstName: "Instructors", lastName: "" } as User), ...orderedMembers].map((user) =>
           <label key={user._id}><input type="checkbox" checked={recipients.includes(user._id)} onChange={() => setRecipients(recipients.includes(user._id) ? recipients.filter((id) => id !== user._id) : [...recipients, user._id])} /> {user.firstName} {user.lastName}</label>)}</fieldset>}
         <fieldset><legend>Select Folders (at least one)</legend>{folders.map((f) => <label key={f._id}><input type="checkbox" checked={chosen.includes(f._id)} onChange={() => setChosen(chosen.includes(f._id) ? chosen.filter((id) => id !== f._id) : [...chosen, f._id])} /> {f.name}</label>)}
-          {teacher && <Link href={`/courses/${cid}/pazza/manage`}>Manage folders</Link>}</fieldset>
+          {teacher && <Link href={`/courses/${cid}/pazza/manage`}>Manage and reorder folders</Link>}</fieldset>
         <label>Summary (100 characters maximum)<input maxLength={100} required placeholder="Short title" value={summary} onChange={(e) => setSummary(e.target.value)} /></label>
         <label>Details</label><Editor theme="snow" placeholder="Explain your question or note" value={body} onChange={setBody} />
         <div className="pz-actions"><button disabled={busy} className="pz-primary" onClick={publish}>Post My {type === "QUESTION" ? "Question" : "Note"}</button>

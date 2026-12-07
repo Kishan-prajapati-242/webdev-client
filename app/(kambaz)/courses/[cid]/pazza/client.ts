@@ -1,6 +1,6 @@
 import { api } from "../../client";
 
-export type Folder = { _id: string; name: string; course: string };
+export type Folder = { _id: string; name: string; course: string; position?: number };
 export type Post = { _id: string; author: string; authorName: string; authorRole: string; type: "QUESTION" | "NOTE";
   summary: string; details: string; folders: string[]; visibleTo: string[]; viewedBy: string[];
   resolved: boolean; answered: boolean; createdAt: string };
@@ -16,6 +16,8 @@ export const folders = async (cid: string) => (await api.get<Folder[]>(`${base(c
 export const addFolder = async (cid: string, name: string) => (await api.post(`${base(cid)}/folders`, { name })).data;
 export const renameFolder = async (cid: string, id: string, name: string) => (await api.put(`${base(cid)}/folders/${encodeURIComponent(id)}`, { name })).data;
 export const removeFolder = async (cid: string, id: string) => (await api.delete(`${base(cid)}/folders/${encodeURIComponent(id)}`)).data;
+export const reorderFolders = async (cid: string, ids: string[]) =>
+  (await api.put<Folder[]>(`${base(cid)}/folders/order`, { ids })).data;
 export const posts = async (cid: string) => (await api.get<Post[]>(`${base(cid)}/posts`)).data;
 export const detail = async (cid: string, id: string) => (await api.get<Detail>(item(cid, id))).data;
 export const addPost = async (cid: string, body: object) => (await api.post<Post>(`${base(cid)}/posts`, body)).data;
