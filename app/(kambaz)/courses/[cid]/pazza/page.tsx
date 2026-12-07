@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -42,7 +42,9 @@ function groups(posts: Post[]) {
     }
     map.set(heading, [...(map.get(heading) || []), post]);
   }
-  return map;
+  // Keep the three named accordions visible even when all demo posts are new.
+  return new Map(["Today", "Yesterday", "Last Week"].map((heading) => [heading, map.get(heading) || []] as const)
+    .concat([...map].filter(([heading]) => !["Today", "Yesterday", "Last Week"].includes(heading))));
 }
 
 function Pazza() {
@@ -56,6 +58,34 @@ function Pazza() {
   const [stats, setStats] = useState<pazza.Stats | null>(null); const [members, setMembers] = useState<User[]>([]);
   const [search, setSearch] = useState(""); const [open, setOpen] = useState(true);
   const [postFilter, setPostFilter] = useState<PostFilter>("ALL");
+  const preferencesKey = currentUser ? `pazza:prefs:v1:${currentUser._id}:${cid}` : null;
+  const loadedPreferences = useRef<string | null>(null);
+  const savePreferences = (changes: Record<string, unknown>) => {
+    if (!preferencesKey) return;
+    try {
+      const old = JSON.parse(localStorage.getItem(preferencesKey) || "{}");
+      localStorage.setItem(preferencesKey, JSON.stringify({ ...old, ...changes }));
+    } catch { /* The forum still works when browser storage is disabled. */ }
+  };
+  useEffect(() => {
+    if (!preferencesKey || loadedPreferences.current === preferencesKey) return;
+    loadedPreferences.current = preferencesKey;
+    try {
+      const saved = JSON.parse(localStorage.getItem(preferencesKey) || "{}");
+      queueMicrotask(() => {
+        if (typeof saved.search === "string") setSearch(saved.search);
+        if (typeof saved.open === "boolean") setOpen(saved.open);
+        if (["ALL", "UNREAD", "UNANSWERED", "UNRESOLVED", "RESOLVED"].includes(saved.postFilter))
+          setPostFilter(saved.postFilter);
+      });
+      if (!params.get("post") && !params.get("folder") && !params.get("new") && (saved.post || saved.folder)) {
+        const query = new URLSearchParams();
+        if (typeof saved.folder === "string" && saved.folder) query.set("folder", saved.folder);
+        if (typeof saved.post === "string" && saved.post) query.set("post", saved.post);
+        if (query.size) router.replace(`/courses/${cid}/pazza?${query}`);
+      }
+    } catch { /* Invalid or unavailable browser storage is harmless. */ }
+  }, [preferencesKey, cid, params, router]);
   const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
   const [type, setType] = useState<"QUESTION" | "NOTE">("QUESTION");
   const [audience, setAudience] = useState<"ALL" | "SELECTED">("ALL");
@@ -77,6 +107,7 @@ function Pazza() {
     const q = new URLSearchParams(); const f = changes.folder === undefined ? folder : changes.folder;
     if (f) q.set("folder", f); if (changes.post) q.set("post", changes.post);
     if (changes.fresh) q.set("new", "1");
+    savePreferences({ folder: f || null, post: changes.post || null });
     router.push(`/courses/${cid}/pazza${q.size ? `?${q}` : ""}`);
   };
   const refresh = useCallback(async () => {
@@ -93,9 +124,22 @@ function Pazza() {
     if (!selected || !currentUser) return;
     let active = true;
     void pazza.detail(cid, selected).then((row) => { if (active) { setDetail(row); setEditing(false); void refresh(); } })
-      .catch((e) => { if (active) setError(errorText(e)); });
+      .catch((e) => {
+        if (!active) return;
+        setDetail(null);
+        const status = (e as { response?: { status?: number } }).response?.status;
+        if (status === 404) {
+          if (preferencesKey) {
+            try {
+              const saved = JSON.parse(localStorage.getItem(preferencesKey) || "{}");
+              localStorage.setItem(preferencesKey, JSON.stringify({ ...saved, post: null }));
+            } catch { /* Browser storage is optional. */ }
+          }
+          router.replace(`/courses/${cid}/pazza${folder ? `?folder=${encodeURIComponent(folder)}` : ""}`);
+        } else setError(errorText(e));
+      });
     return () => { active = false; };
-  }, [cid, selected, currentUser, refresh]);
+  }, [cid, selected, currentUser, refresh, folder, router, preferencesKey]);
   const run = async (action: () => Promise<unknown>, updateDetail = false) => {
     setError(""); setBusy(true);
     try {
@@ -116,6 +160,8 @@ function Pazza() {
     void run(async () => {
     const post = await pazza.addPost(cid, { type, summary, details: body, folders: chosen, audience, visibleTo: recipients });
     setSearch("");
+    setPostFilter("ALL");
+    savePreferences({ search: "", postFilter: "ALL" });
     url({ post: post._id, folder: null });
     });
   };
@@ -128,6 +174,9 @@ function Pazza() {
     return statusMatches && (!folder || post.folders.includes(folder)) &&
       `${post.summary} ${plain(post.details)}`.toLowerCase().includes(search.toLowerCase());
   });
+  const orderedMembers = [...members].sort((a, b) =>
+    Number(b.role === "FACULTY" || b.role === "TA") - Number(a.role === "FACULTY" || a.role === "TA") ||
+    `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`));
   const safe = (html: string) => ({ __html: DOMPurify.sanitize(html) });
   const discussion = (row: Discussion, depth = 0): React.ReactNode => <div key={row._id} className="pz-discussion" style={{ marginLeft: Math.min(depth, 4) * 22 }}>
     <div className="pz-meta">{row.authorName} · {label(row.createdAt)}</div>
@@ -146,24 +195,25 @@ function Pazza() {
 
   if (!currentUser) return <div className="pz"><p>Sign in to use this course’s Pazza.</p><Link href="/account/signin">Sign in</Link></div>;
   return <div className="pz">
-    <header className="pz-top"><strong>Pazza</strong><span>{course?.name || cid}</span>
+    <div className="pz-sticky"><header className="pz-top"><strong>Pazza</strong><span>{course?.name || cid}</span>
       <Link className="pz-active" href={`/courses/${cid}/pazza`}>Q&A</Link>
       {teacher && <Link href={`/courses/${cid}/pazza/manage`}>Manage Class</Link>}
       <span className="pz-user">{currentUser.firstName} {currentUser.lastName}</span></header>
     <nav className="pz-filters" aria-label="Folder filters"><button className={!folder ? "pz-selected" : ""} onClick={() => url({ folder: null, post: null })}>All folders</button>
-      {folders.map((f) => <button key={f._id} className={folder === f._id ? "pz-selected" : ""} onClick={() => url({ folder: f._id, post: null })}>{f.name}</button>)}</nav>
+      {folders.map((f) => <button key={f._id} className={folder === f._id ? "pz-selected" : ""} onClick={() => url({ folder: f._id, post: null })}>{f.name}</button>)}</nav></div>
     {error && <p role="alert" className="pz-error">{error} <button onClick={() => setError("")}>Dismiss</button></p>}
     <div className="pz-main"><aside className={open ? "pz-sidebar" : "pz-sidebar pz-closed"}>
-      <button aria-label={open ? "Hide posts" : "Show posts"} onClick={() => setOpen(!open)}>{open ? "◀" : "▶"}</button>
+      <button aria-label={open ? "Hide posts" : "Show posts"} onClick={() => { setOpen(!open); savePreferences({ open: !open }); }}>{open ? "◀" : "▶"}</button>
       {open && <><button className="pz-primary" onClick={newPost}>New Post</button>
-        <label>Search Posts<input placeholder="Search posts" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
+        <label>Search Posts<input placeholder="Search posts" value={search} onChange={(e) => { setSearch(e.target.value); savePreferences({ search: e.target.value }); }} /></label>
         <div className="pz-list-filters" role="group" aria-label="Filter posts by status">
           {([ ["ALL", "All"], ["UNREAD", "Unread"], ["UNANSWERED", "Unanswered"],
             ["UNRESOLVED", "Unresolved"], ["RESOLVED", "Resolved"] ] as [PostFilter, string][]).map(([value, title]) =>
             <button key={value} type="button" className={postFilter === value ? "pz-selected" : ""}
-              aria-pressed={postFilter === value} onClick={() => { setPostFilter(value); url({ post: null }); }}>{title}</button>)}
+              aria-pressed={postFilter === value} onClick={() => { setPostFilter(value); savePreferences({ postFilter: value }); url({ post: null }); }}>{title}</button>)}
         </div>
         {[...groups(filtered)].map(([group, items]) => <details key={group} open><summary>{group} ({items.length})</summary>
+          {!items.length && <p className="pz-empty-group">No posts in this period.</p>}
           {items.map((p) => <button key={p._id} className={`pz-post-link ${selected === p._id ? "pz-selected" : ""} ${!p.viewedBy.includes(currentUser._id) ? "pz-unread" : ""}`}
             onClick={() => url({ post: p._id })}><strong>{!p.viewedBy.includes(currentUser._id) && <span className="pz-unread-dot" aria-label="Unread post" />} {p.summary}</strong>
             <small>{p.authorRole === "STUDENT" ? "Student" : "Instructor"} · {label(p.createdAt)}</small>
@@ -171,13 +221,13 @@ function Pazza() {
             <span className="pz-post-status">{p.type === "NOTE" ? <em>Note</em> : <>
               <em className={p.resolved ? "pz-done" : ""}>{p.resolved ? "Resolved" : "Unresolved"}</em>
               {!p.answered && <em className="pz-awaiting">Unanswered</em>}</>}</span></button>)}</details>)}
-        {!filtered.length && <p>No posts found.</p>}</>}
+        {!filtered.length && <p>No posts match these filters.</p>}</>}
     </aside><section className="pz-content">
       {creating ? <><h2>New Post</h2><div className="pz-tabs"><button className={type === "QUESTION" ? "pz-selected" : ""} onClick={() => setType("QUESTION")}>Question</button>
         <button className={type === "NOTE" ? "pz-selected" : ""} onClick={() => setType("NOTE")}>Note</button></div>
         <fieldset><legend>Post To</legend><label><input type="radio" checked={audience === "ALL"} onChange={() => setAudience("ALL")} /> Entire Class</label>
           <label><input type="radio" checked={audience === "SELECTED"} onChange={() => setAudience("SELECTED")} /> Individual Students/Instructors</label></fieldset>
-        {audience === "SELECTED" && <fieldset><legend>Select recipients</legend>{[({ _id: "INSTRUCTORS", firstName: "Instructors", lastName: "" } as User), ...members].map((user) =>
+        {audience === "SELECTED" && <fieldset><legend>Select recipients</legend>{[({ _id: "INSTRUCTORS", firstName: "Instructors", lastName: "" } as User), ...orderedMembers].map((user) =>
           <label key={user._id}><input type="checkbox" checked={recipients.includes(user._id)} onChange={() => setRecipients(recipients.includes(user._id) ? recipients.filter((id) => id !== user._id) : [...recipients, user._id])} /> {user.firstName} {user.lastName}</label>)}</fieldset>}
         <fieldset><legend>Select Folders (at least one)</legend>{folders.map((f) => <label key={f._id}><input type="checkbox" checked={chosen.includes(f._id)} onChange={() => setChosen(chosen.includes(f._id) ? chosen.filter((id) => id !== f._id) : [...chosen, f._id])} /> {f.name}</label>)}
           {teacher && <Link href={`/courses/${cid}/pazza/manage`}>Manage folders</Link>}</fieldset>

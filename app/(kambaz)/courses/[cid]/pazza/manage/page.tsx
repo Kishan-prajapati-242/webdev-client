@@ -15,6 +15,7 @@ export default function Manage() {
   const course = useCoursesStore((state) => state.courses.find((item) => item._id === cid));
   const teacher = currentUser?.role === "FACULTY" || currentUser?.role === "TA";
   const [tab, setTab] = useState<"class" | "folders">("folders");
+  const preferencesKey = currentUser ? `pazza:prefs:v1:${currentUser._id}:${cid}` : null;
   const [folders, setFolders] = useState<pazza.Folder[]>([]);
   const [members, setMembers] = useState<User[]>([]);
   const [newName, setNewName] = useState(""); const [editing, setEditing] = useState<string | null>(null);
@@ -24,6 +25,21 @@ export default function Manage() {
   useEffect(() => { if (teacher) void refresh().catch(() => setError("Could not load folders.")); }, [teacher, refresh]);
   useEffect(() => { if (teacher) void findPeopleForCourse(cid).then(setMembers).catch(() => setError("Could not load the class roster.")); }, [teacher, cid]);
   useEffect(() => { if (currentUser && !teacher) router.replace(`/courses/${cid}/pazza`); }, [currentUser, teacher, cid, router]);
+  useEffect(() => {
+    if (!preferencesKey) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(preferencesKey) || "{}");
+      if (saved.manageTab === "class" || saved.manageTab === "folders") queueMicrotask(() => setTab(saved.manageTab));
+    } catch { /* Browser storage is optional. */ }
+  }, [preferencesKey]);
+  const chooseTab = (value: "class" | "folders") => {
+    setTab(value);
+    if (!preferencesKey) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(preferencesKey) || "{}");
+      localStorage.setItem(preferencesKey, JSON.stringify({ ...saved, manageTab: value }));
+    } catch { /* Browser storage is optional. */ }
+  };
   const run = async (action: () => Promise<unknown>) => {
     setError("");
     try { await action(); await refresh(); } catch (e) {
@@ -38,8 +54,8 @@ export default function Manage() {
       <span className="pz-user">{currentUser?.firstName} {currentUser?.lastName}</span></header>
     <h2>Manage Class</h2>
     <nav className="pz-tabs" aria-label="Manage Class tabs">
-      <button type="button" className={tab === "class" ? "pz-selected" : ""} onClick={() => setTab("class")}>Class</button>
-      <button type="button" className={tab === "folders" ? "pz-selected" : ""} onClick={() => setTab("folders")}>Manage Folders</button>
+      <button type="button" className={tab === "class" ? "pz-selected" : ""} onClick={() => chooseTab("class")}>Class</button>
+      <button type="button" className={tab === "folders" ? "pz-selected" : ""} onClick={() => chooseTab("folders")}>Manage Folders</button>
     </nav>
     {tab === "class" ? <div className="pz-roster"><h3>Class roster <small>({members.length})</small></h3>
       <p>People enrolled in {course?.name || cid}. Use Manage Folders to organize questions and notes.</p>

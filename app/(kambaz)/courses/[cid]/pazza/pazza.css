@@ -122,3 +122,6 @@
   .pz-reply { flex-wrap: wrap; }
 }
 @media (max-width: 420px) { .pz-stats { grid-template-columns: 1fr; } }
+.pz > .pz-sticky { position: sticky; top: 0; z-index: 5; }
+.pz-sticky .pz-top, .pz-sticky .pz-filters { position: static; }
+.pz-empty-group { margin: 4px 0 8px; color: #66778a; font-size: .86rem; }
